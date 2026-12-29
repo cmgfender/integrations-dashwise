@@ -30,6 +30,12 @@
     "url": "https://raw.githubusercontent.com/dashwise-homelab/integrations/main/media/jellyfin/integration.yaml"
   },
   {
+    "name": "Vestigo",
+    "icon": "https://raw.githubusercontent.com/cmgfender/playtracker/main/public/icon.svg",
+    "category": "media",
+    "url": "https://raw.githubusercontent.com/dashwise-homelab/integrations/main/media/vestigo/integration.yaml"
+  },
+  {
     "name": "AdGuard Home",
     "icon": "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/adguard-home.png",
     "category": "dns-filtering",

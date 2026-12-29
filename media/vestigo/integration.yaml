@@ -1,0 +1,119 @@
+# Dashwise Integration YAML
+details:
+  name: Vestigo
+  description: Play time, streak and library totals from Vestigo, a self-hosted game tracker.
+  author: cmgfender
+  version: 1.0.0
+  repository: "https://github.com/cmgfender/playtracker"
+  icon: "https://raw.githubusercontent.com/cmgfender/playtracker/main/public/icon.svg"
+
+  links:
+    website: "https://github.com/cmgfender/playtracker"
+    documentation: "https://github.com/cmgfender/playtracker/blob/main/docs/DASHBOARDS.md"
+    support: "https://github.com/cmgfender/playtracker/issues"
+
+  categories:
+    - Media
+
+
+configuration:
+  environment_variables:
+    URL:
+      required: true
+      description: "Base URL of your Vestigo server, without a trailing slash (for example http://vestigo:7720)"
+
+    TOKEN:
+      required: false
+      edit: "overwrite-only"
+      description: "API token from Settings, TV, calendar & API tokens. Only needed when Vestigo has a password"
+
+
+  endpoints:
+    fetch-stats:
+      method: GET
+      url: "${URL}/api/v1/widget"
+      auth: "Bearer ${TOKEN}"
+      response:
+        type: json
+      discard_unmapped: true
+
+      response_mapping:
+        week_hours: "week_hours"
+        today_hours: "today_hours"
+        lifetime_hours: "lifetime_hours"
+        games: "games"
+        streak_days: "streak_days"
+
+
+  computed:
+    summary:
+      week_hours:
+        operation: expr
+        expression: "hours"
+        inputs:
+          hours: "this.endpoints.fetch-stats.mappedResponse.week_hours"
+        fallback: 0
+
+      today_hours:
+        operation: expr
+        expression: "hours"
+        inputs:
+          hours: "this.endpoints.fetch-stats.mappedResponse.today_hours"
+        fallback: 0
+
+      lifetime_hours:
+        operation: expr
+        expression: "round(hours)"
+        inputs:
+          hours: "this.endpoints.fetch-stats.mappedResponse.lifetime_hours"
+        fallback: 0
+
+      games:
+        operation: expr
+        expression: "games"
+        inputs:
+          games: "this.endpoints.fetch-stats.mappedResponse.games"
+        fallback: 0
+
+      streak_days:
+        operation: expr
+        expression: "days"
+        inputs:
+          days: "this.endpoints.fetch-stats.mappedResponse.streak_days"
+        fallback: 0
+
+
+  widgets:
+    - name: "Vestigo Overview"
+      key: "vestigo-overview"
+      template: "columns"
+
+      depends_on:
+        - "computed.summary"
+
+      refresh_interval: 300
+
+      data:
+        source: "computed.summary"
+        input:
+          URL: "${URL}"
+          TOKEN: "${TOKEN}"
+
+      properties:
+        header:
+          title: "Vestigo • Play time"
+          icon: "url:https://raw.githubusercontent.com/cmgfender/playtracker/main/public/icon.svg"
+          titleAction: "url:${URL}"
+
+        columns:
+          - label: "This week"
+            primary: "${computed.summary.week_hours} h"
+            secondary: "${computed.summary.today_hours} h today"
+
+          - label: "Lifetime"
+            primary: "${computed.summary.lifetime_hours} h"
+            secondary: "${computed.summary.games} games"
+
+          - label: "Streak"
+            primary: "${computed.summary.streak_days}"
+            secondary: "days in a row"

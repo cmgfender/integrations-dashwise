@@ -22,7 +22,7 @@ The YAML file is the machine-readable source used by Dashwise. The Markdown file
 | `server-management` | Nexterm |
 | `dashwise` | Markets, Weather |
 | `development` | GitHub |
-| `media` | Jellyfin |
+| `media` | Jellyfin, Vestigo |
 | `bookmarks` | Karakeep |
 | `dns-filtering` | AdGuard Home |
 
